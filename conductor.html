@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del Conductor – Grupo 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0d2340;--blue:#1a4a7a;--sky:#2e7fce;--gold:#c8963e;
+    --cream:#f7f3ed;--white:#ffffff;--ink:#1c1c1c;--border:#d1c9be;
+    --input-bg:#fdfbf8;--green:#0f7a3e;--red:#dc2626;
+  }
+  [data-theme="dark"] {
+    --navy:#0a1a2e;--blue:#1a3a5c;--sky:#4a9ede;--gold:#d4a04a;
+    --cream:#0b1520;--white:#1a2535;--ink:#e8edf3;--border:#2e4060;--input-bg:#162030;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--cream); font-family:'Source Sans 3',sans-serif; min-height:100vh; padding:1.5rem 1rem 3rem; }
+
+  /* Login */
+  .login-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .login-box {
+    background:var(--white); border-radius:6px; padding:2.5rem 2rem;
+    max-width:360px; width:100%; text-align:center;
+    box-shadow:0 8px 32px rgba(13,35,64,.15);
+  }
+  .login-box h2 { font-family:'Playfair Display',serif; color:var(--navy); margin-bottom:.5rem; }
+  .login-box p  { color:#6b7280; font-size:.9rem; margin-bottom:1.5rem; }
+  .login-box input {
+    width:100%; padding:.7rem 1rem; border:1.5px solid var(--border);
+    border-radius:4px; font-size:1rem; background:var(--input-bg);
+    color:var(--ink); margin-bottom:1rem; outline:none;
+    font-family:inherit;
+  }
+  .login-box input:focus { border-color:var(--sky); }
+  .btn-login {
+    width:100%; background:var(--navy); color:white; border:none;
+    padding:.75rem; border-radius:4px; font-size:.95rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:opacity .2s;
+  }
+  .btn-login:hover { opacity:.85; }
+  .login-error { color:var(--red); font-size:.82rem; margin-top:.5rem; display:none; }
+
+  /* Dashboard */
+  .dashboard { display:none; max-width:760px; margin:0 auto; }
+  .dash-header {
+    background:var(--navy); border-radius:6px 6px 0 0;
+    padding:1.5rem 2rem; color:white; position:relative;
+  }
+  .dash-header h1 { font-family:'Playfair Display',serif; font-size:1.5rem; }
+  .dash-header p  { font-size:.85rem; opacity:.6; margin-top:.3rem; }
+  .dash-stripe { height:4px; background:linear-gradient(90deg,var(--gold),var(--sky),var(--blue)); }
+  .dark-toggle {
+    position:absolute; top:1rem; right:1.2rem;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+    color:white; border-radius:20px; padding:.3rem .85rem;
+    font-size:.8rem; cursor:pointer; font-family:inherit;
+  }
+
+  /* Progress */
+  .progress-card {
+    background:var(--white); padding:1.5rem 2rem;
+    border-left:1px solid var(--border); border-right:1px solid var(--border);
+  }
+  .progress-row { display:flex; align-items:center; gap:1rem; margin-bottom:.75rem; }
+  .progress-nums { font-size:1.8rem; font-weight:700; color:var(--navy); min-width:80px; }
+  .progress-nums span { font-size:.9rem; font-weight:400; color:#6b7280; }
+  .bar-track { flex:1; background:var(--border); border-radius:20px; height:12px; overflow:hidden; }
+  .bar-fill  { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--sky),var(--green)); transition:width .6s ease; }
+  .progress-label { font-size:.82rem; color:#6b7280; }
+
+  /* Refresh btn */
+  .actions { display:flex; gap:.75rem; align-items:center; padding:.75rem 2rem; background:var(--white); border-left:1px solid var(--border); border-right:1px solid var(--border); }
+  .btn-refresh {
+    background:var(--sky); color:white; border:none; padding:.5rem 1.2rem;
+    border-radius:4px; font-size:.85rem; font-weight:600; cursor:pointer;
+    font-family:inherit; transition:opacity .18s;
+  }
+  .btn-refresh:hover { opacity:.85; }
+  .last-update { font-size:.78rem; color:#6b7280; }
+
+  /* Name grid */
+  .name-grid {
+    background:var(--white); padding:1.2rem 2rem 1.5rem;
+    border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.6rem;
+  }
+  .name-card {
+    display:flex; align-items:center; gap:.6rem;
+    padding:.6rem .8rem; border-radius:4px;
+    border:1.5px solid var(--border); font-size:.88rem;
+  }
+  .name-card.enviado  { border-color:#86efac; background:#f0fdf4; }
+  .name-card.pendiente{ border-color:#fca5a5; background:#fff5f5; }
+  [data-theme="dark"] .name-card.enviado   { border-color:#166534; background:#052e16; }
+  [data-theme="dark"] .name-card.pendiente { border-color:#7f1d1d; background:#1f0a0a; }
+  .status-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .enviado  .status-dot { background:var(--green); }
+  .pendiente .status-dot { background:var(--red); }
+  .name-text { flex:1; color:var(--ink); font-weight:500; }
+  .name-time { font-size:.72rem; color:#6b7280; }
+
+  /* Loading */
+  .loading { text-align:center; padding:2rem; color:#6b7280; font-size:.9rem; }
+  .spinner {
+    width:28px; height:28px; border:3px solid var(--border);
+    border-top-color:var(--sky); border-radius:50%;
+    animation:spin .7s linear infinite; margin:0 auto .75rem;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  @media(max-width:480px) { .name-grid { grid-template-columns:1fr; } .dash-header { padding:1.2rem 1.2rem; } }
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <div style="font-size:2.5rem;margin-bottom:.75rem;">🔐</div>
+    <h2>Panel del Conductor</h2>
+    <p>Ingresa la contraseña para ver el estado de los informes</p>
+    <input type="password" id="pwd-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn-login" onclick="login()">Entrar</button>
+    <div class="login-error" id="login-error">Contraseña incorrecta.</div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <button class="dark-toggle" onclick="toggleDark()" id="dark-btn">🌙 Oscuro</button>
+    <h1>Panel del Conductor</h1>
+    <p id="dash-sub">Grupo 1 · Cargando…</p>
+  </div>
+  <div class="dash-stripe"></div>
+
+  <div class="progress-card">
+    <div class="progress-row">
+      <div class="progress-nums" id="prog-nums">0 <span>/ 15</span></div>
+      <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="progress-label" id="prog-label">Cargando datos…</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-refresh" onclick="cargarDatos()">🔄 Actualizar</button>
+    <span class="last-update" id="last-update"></span>
+  </div>
+
+  <div class="name-grid" id="name-grid">
+    <div class="loading"><div class="spinner"></div>Cargando informes…</div>
+  </div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyHGyftOvjIXKQrKgXrCBAlsjybxAOpbPIccNY7MZQaC73eM7m4PEbMpcAqNPwfehYhQQ/exec';
+const PASSWORD   = 'grupo1'; // Cambia esta contraseña
+
+// ── Dark mode ──────────────────────────────────────────────
+function toggleDark() {
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('dark-btn').textContent = dark ? '🌙 Oscuro' : '☀ Claro';
+  localStorage.setItem('tema-conductor', dark ? 'light' : 'dark');
+}
+(function() {
+  if (localStorage.getItem('tema-conductor') === 'dark') {
+    document.documentElement.setAttribute('data-theme','dark');
+    document.addEventListener('DOMContentLoaded', () => {
+      const b = document.getElementById('dark-btn');
+      if (b) b.textContent = '☀ Claro';
+    });
+  }
+})();
+
+// ── Login ──────────────────────────────────────────────────
+function login() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === PASSWORD) {
+    document.getElementById('login-wrap').style.display = 'none';
+    document.getElementById('dashboard').style.display  = 'block';
+    cargarDatos();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('pwd-input').style.borderColor = '#dc2626';
+  }
+}
+
+// ── Cargar datos del Sheet ─────────────────────────────────
+async function cargarDatos() {
+  document.getElementById('name-grid').innerHTML =
+    '<div class="loading"><div class="spinner"></div>Cargando informes…</div>';
+
+  try {
+    const res  = await fetch(SHEETS_URL + '?action=status');
+    const json = await res.json();
+
+    if (!json.ok) throw new Error(json.error || 'Error del servidor');
+
+    const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                   'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const mes = meses[new Date().getMonth()];
+
+    const total    = json.publicadores.length;
+    const enviados = json.publicadores.filter(p => p.enviado).length;
+    const pct      = total ? Math.round((enviados / total) * 100) : 0;
+
+    document.getElementById('dash-sub').textContent   = `Grupo 1 · ${json.mes || mes}`;
+    document.getElementById('prog-nums').innerHTML    = `${enviados} <span>/ ${total}</span>`;
+    document.getElementById('bar-fill').style.width   = pct + '%';
+    document.getElementById('prog-label').textContent =
+      pct === 100
+        ? '✅ ¡Todos los informes están completos!'
+        : `Faltan ${total - enviados} informe${total - enviados !== 1 ? 's' : ''} por entregar`;
+
+    const now = new Date();
+    document.getElementById('last-update').textContent =
+      'Actualizado: ' + now.toLocaleTimeString('es-GT', {hour:'2-digit',minute:'2-digit'});
+
+    const grid = document.getElementById('name-grid');
+    grid.innerHTML = '';
+
+    // Pendientes primero, luego enviados
+    const ordenados = [...json.publicadores].sort((a,b) => a.enviado - b.enviado);
+    ordenados.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'name-card ' + (p.enviado ? 'enviado' : 'pendiente');
+      card.innerHTML = `
+        <div class="status-dot"></div>
+        <div style="flex:1">
+          <div class="name-text">${p.nombre}</div>
+          ${p.enviado && p.fecha ? `<div class="name-time">📅 ${p.fecha}</div>` : ''}
+          ${p.enviado && p.horas ? `<div class="name-time">⏱ ${p.horas} horas</div>` : ''}
+        </div>
+        <div style="font-size:.9rem">${p.enviado ? '✅' : '⏳'}</div>
+      `;
+      grid.appendChild(card);
+    });
+
+  } catch (err) {
+    document.getElementById('name-grid').innerHTML =
+      `<div class="loading" style="color:#dc2626">⚠ No se pudieron cargar los datos.<br><small>${err.message}</small></div>`;
+  }
+}
+</script>
+</body>
+</html>
